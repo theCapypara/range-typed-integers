@@ -24,7 +24,7 @@ you can define your own custom ranged integer types. As an example this is liter
     from typing import Annotated, NewType
     from range_typed_integers import ValueRange
 
-    i8 = NewType('i8', Annotated[int, ValueRange(-128, 127)])
+    i8 = Annotated[NewType('i8', int), ValueRange(-128, 127)]
 
 To cast values to typed integers, you can:
 
