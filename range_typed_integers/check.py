@@ -84,6 +84,7 @@ class IntegerBoundError(OverflowError):
     """Raised when an integer did not fit into its declared type."""
 
 
+
 V = TypeVar('V', bound=Type[Any])
 
 
@@ -132,24 +133,26 @@ def check_int(typ: Union[V, Tuple[object, str]], value: Any, *, suppress_warning
     return True
 
 
-def get_range(typ: Any) -> Optional[ValueRange]:
-    """Returns the ValueRange object that ``typ`` is annotated with. If it's not annotated, None is returned."""
+def get_range(typ: type[Any]) -> Optional[ValueRange]:
+    """Returns the ValueRange object bound to ``typ``, if ``typ`` is a newtype of `int` registered with `register_ranged_int()`. If it's not registered with `register_ranged_int()`, None is returned."""
     if is_optional(typ):
         try:
             typ = next((arg for arg in typ.__args__ if not isinstance(arg, type(None))))
         except StopIteration:
             return None
 
-    if hasattr(typ, '__supertype__'):
-        typ = typ.__supertype__
+    
+    if not typ == int and not getattr(typ, "__supertype__", None) == int:
+        return None
+        
+        # This was here in the original function:
+        # since this function normally just returns None for non-int types, the original function would error if the type given was an *annotated* non-int type...?
+        # 
+        # I'm uncertain what exactly this accomplishes, and its seemingly irrelevant now that we aren't using Annotated, so I just made it consistent and return None.
+        
+        #raise ValueError(f"The type {typ} must be a subclass of {int}.") 
 
-    if hasattr(typ, '__metadata__') and hasattr(typ, '__origin__'):
-        if not issubclass(typ.__origin__, (int,)):
-            raise ValueError(f"The type {typ} must be a subclass of {int}.")
-        r = typ.__metadata__[0]
-        if isinstance(r, ValueRange):
-            return r
-    return None
+    return GLOBAL_INTEGER_TYPES_AND_RANGES.get(typ)
 
 
 def is_optional(typ: Any) -> bool:
