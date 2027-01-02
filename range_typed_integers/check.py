@@ -189,7 +189,7 @@ def get_range(typ: object, *, _warn_stack_level: int = 2) -> ValueRange[int] | N
         if r is None:
             return None
         if not (isinstance(base, type) and issubclass(base, int)):
-            raise ValueError(f"The type {typ} must be a subclass of {int}.")  # noqa: TRY004
+            raise ValueError(f"The type {typ} must be a subclass of {int}.")
 
         warnings.warn(
             "Declaring ranged integers using Annotated[int, ValueRange(...)] is deprecated. "
