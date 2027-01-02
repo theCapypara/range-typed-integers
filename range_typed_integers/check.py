@@ -2,7 +2,16 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Callable
-from typing import Any, Protocol, TypeGuard, Union, get_type_hints  # pyright: ignore[reportDeprecated]
+from typing import (
+    Annotated,
+    Any,
+    Protocol,
+    TypeGuard,
+    Union,  # pyright: ignore[reportDeprecated]
+    get_args,
+    get_origin,
+    get_type_hints,
+)
 
 from range_typed_integers.types import (
     RANGES,
@@ -140,7 +149,7 @@ def check_int(
     if is_optional(typ) and value is None:
         return True
 
-    r = get_range(typ)
+    r = get_range(typ, _warn_stack_level=3)
 
     if not isinstance(value, int):
         try:
@@ -156,7 +165,7 @@ def check_int(
     return True
 
 
-def get_range(typ: object) -> ValueRange[int] | None:
+def get_range(typ: object, *, _warn_stack_level: int = 2) -> ValueRange[int] | None:
     """
     Returns the ValueRange object bound to ``typ``, if ``typ`` is a newtype of `int`
     registered with `register_ranged_int()`.
@@ -166,10 +175,29 @@ def get_range(typ: object) -> ValueRange[int] | None:
     if is_optional(typ):
         typ = next(arg for arg in typ.__args__ if arg is not type(None))
 
-    if not is_valid_newtype(typ):
-        return None
+    if is_valid_newtype(typ):
+        return RANGES.get(typ)
+    else:
+        # BELOW: Deprecated support for `NewType("I", Annotated[int, ValueRange(X, Y)])`
 
-    return RANGES.get(typ)
+        annotated = getattr(typ, "__supertype__", typ)
+        if get_origin(annotated) is not Annotated:
+            return None
+
+        base, *metadata = get_args(annotated)
+        r = next((m for m in metadata if isinstance(m, ValueRange)), None)
+        if r is None:
+            return None
+        if not (isinstance(base, type) and issubclass(base, int)):
+            raise ValueError(f"The type {typ} must be a subclass of {int}.")  # noqa: TRY004
+
+        warnings.warn(
+            "Declaring ranged integers using Annotated[int, ValueRange(...)] is deprecated. "
+            "Use a NewType of int and register it with register_ranged_int() instead.",
+            DeprecationWarning,
+            stacklevel=_warn_stack_level,
+        )
+        return r
 
 
 class ObjectWithArgs(Protocol):

@@ -3,8 +3,6 @@ Range-Typed Integers
 
 This package provides integer types that have a specific range of valid values.
 
-.. _mypy: https://mypy.readthedocs.io/
-
 Usage
 -----
 The package provides some types (as `NewType`_) that represent their respective `Rust integer type`_:
@@ -45,7 +43,7 @@ You can use the function ``check_int`` to check if an integer fits into any inte
 
     >>> from range_typed_integers import check_int, u8
     >>>
-    >>> class A
+    >>> class A:
     ...     field: u8
     ...
     >>> # You can use this directly with a type.

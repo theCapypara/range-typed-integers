@@ -1,7 +1,7 @@
 # ruff: noqa: UP045
 
 from itertools import chain
-from typing import NewType, Optional
+from typing import Annotated, NewType, Optional
 
 import pytest
 
@@ -27,6 +27,27 @@ def test_get_range():
     register_ranged_int(custom_int, ValueRange(0, 456))
     assert ValueRange(min=0, max=456) == get_range(custom_int)
     assert ValueRange(min=0, max=456) == get_range(custom_int | None)
+
+
+def test_deprecated_annotated():
+    annotated = Annotated[int, ValueRange(0, 12)]
+    newtype = NewType("newtype", annotated)  # pyright: ignore[reportGeneralTypeIssues]
+
+    class AnnotatedClass:
+        a: Annotated[int, ValueRange(0, 12)]
+        b: newtype | None  # pyright: ignore[reportInvalidTypeForm]
+
+    for typ in (annotated, newtype, Optional[annotated], None | newtype):
+        with pytest.warns(DeprecationWarning):
+            assert get_range(typ) == ValueRange(0, 12)
+
+    for typ in (annotated, newtype, (AnnotatedClass, "a"), (AnnotatedClass, "b")):
+        for value, expected in ((12, True), (13, False)):
+            with pytest.warns(DeprecationWarning):
+                assert check_int(typ, value) is expected
+
+    with pytest.raises(ValueError):
+        get_range(Annotated[str, ValueRange(0, 12)])
 
 
 d_u8 = NewType("d_u8", int)
