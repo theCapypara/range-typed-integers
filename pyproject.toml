@@ -25,7 +25,7 @@ classifiers = [
 [dependency-groups]
 test = ["pytest"]
 typing = ["mypy", "pyright"]
-dev = [{ include-group = "test" }, { include-group = "typing" }, "tox"]
+dev = [{ include-group = "test" }, { include-group = "typing" }, "tox", "ruff"]
 
 [project.urls]
 repository = "https://github.com/theCapypara/range-typed-integers"
