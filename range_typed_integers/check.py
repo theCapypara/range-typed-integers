@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import Type, Tuple, Union, Optional, get_type_hints
+from typing import Union, get_type_hints
 
 from range_typed_integers.types import *
 
@@ -11,7 +11,9 @@ def u8_checked(value: int) -> u8:
     assert r
     if r.min <= value <= r.max:
         return u8(value)
-    raise IntegerBoundError(f'Value {value} is out of range for u8 (must be between {r.min} and {r.max})')
+    raise IntegerBoundError(
+        f"Value {value} is out of range for u8 (must be between {r.min} and {r.max})"
+    )
 
 
 def i8_checked(value: int) -> i8:
@@ -19,7 +21,9 @@ def i8_checked(value: int) -> i8:
     assert r
     if r.min <= value <= r.max:
         return i8(value)
-    raise IntegerBoundError(f'Value {value} is out of range for i8 (must be between {r.min} and {r.max})')
+    raise IntegerBoundError(
+        f"Value {value} is out of range for i8 (must be between {r.min} and {r.max})"
+    )
 
 
 def u16_checked(value: int) -> u16:
@@ -27,7 +31,9 @@ def u16_checked(value: int) -> u16:
     assert r
     if r.min <= value <= r.max:
         return u16(value)
-    raise IntegerBoundError(f'Value {value} is out of range for u16 (must be between {r.min} and {r.max})')
+    raise IntegerBoundError(
+        f"Value {value} is out of range for u16 (must be between {r.min} and {r.max})"
+    )
 
 
 def i16_checked(value: int) -> i16:
@@ -35,7 +41,9 @@ def i16_checked(value: int) -> i16:
     assert r
     if r.min <= value <= r.max:
         return i16(value)
-    raise IntegerBoundError(f'Value {value} is out of range for i16 (must be between {r.min} and {r.max})')
+    raise IntegerBoundError(
+        f"Value {value} is out of range for i16 (must be between {r.min} and {r.max})"
+    )
 
 
 def u32_checked(value: int) -> u32:
@@ -43,7 +51,9 @@ def u32_checked(value: int) -> u32:
     assert r
     if r.min <= value <= r.max:
         return u32(value)
-    raise IntegerBoundError(f'Value {value} is out of range for u32 (must be between {r.min} and {r.max})')
+    raise IntegerBoundError(
+        f"Value {value} is out of range for u32 (must be between {r.min} and {r.max})"
+    )
 
 
 def i32_checked(value: int) -> i32:
@@ -51,7 +61,9 @@ def i32_checked(value: int) -> i32:
     assert r
     if r.min <= value <= r.max:
         return i32(value)
-    raise IntegerBoundError(f'Value {value} is out of range for i32 (must be between {r.min} and {r.max})')
+    raise IntegerBoundError(
+        f"Value {value} is out of range for i32 (must be between {r.min} and {r.max})"
+    )
 
 
 def u64_checked(value: int) -> u64:
@@ -59,7 +71,9 @@ def u64_checked(value: int) -> u64:
     assert r
     if r.min <= value <= r.max:
         return u64(value)
-    raise IntegerBoundError(f'Value {value} is out of range for u64 (must be between {r.min} and {r.max})')
+    raise IntegerBoundError(
+        f"Value {value} is out of range for u64 (must be between {r.min} and {r.max})"
+    )
 
 
 def i64_checked(value: int) -> i64:
@@ -67,23 +81,28 @@ def i64_checked(value: int) -> i64:
     assert r
     if r.min <= value <= r.max:
         return i64(value)
-    raise IntegerBoundError(f'Value {value} is out of range for i64 (must be between {r.min} and {r.max})')
+    raise IntegerBoundError(
+        f"Value {value} is out of range for i64 (must be between {r.min} and {r.max})"
+    )
 
 
 class CheckIntWarning(UserWarning):
     """This warning is emitted when check_int could not find a type annotation for the given type."""
-    pass
 
 
 class IntegerBoundError(OverflowError):
     """Raised when an integer did not fit into its declared type."""
 
 
+V = TypeVar("V", bound=type[Any])
 
-V = TypeVar('V', bound=Type[Any])
 
-
-def check_int(typ: Union[V, Tuple[object, str]], value: Any, *, suppress_warning_for_unresolved_hints: bool = False) -> bool:
+def check_int(
+    typ: V | tuple[object, str],
+    value: Any,
+    *,
+    suppress_warning_for_unresolved_hints: bool = False,
+) -> bool:
     """
     Checks if the specified integer fits into the type typ.
 
@@ -101,12 +120,12 @@ def check_int(typ: Union[V, Tuple[object, str]], value: Any, *, suppress_warning
     if isinstance(typ, tuple):
         try:
             typ = get_type_hints(typ[0], include_extras=True)[typ[1]]  # type: ignore
-        except (IndexError, KeyError) as ex:
+        except (IndexError, KeyError):
             if not suppress_warning_for_unresolved_hints:
                 warnings.warn(
                     f"The type {typ[0]} does not have a type hint for {typ[1]}. "  # type: ignore
                     f"Make sure the hint is present on the class (!).",
-                    CheckIntWarning
+                    CheckIntWarning,
                 )
 
     if is_optional(typ) and value is None:
@@ -128,23 +147,25 @@ def check_int(typ: Union[V, Tuple[object, str]], value: Any, *, suppress_warning
     return True
 
 
-def get_range(typ: type[Any]) -> Optional[ValueRange]:
+def get_range(typ: type[Any]) -> ValueRange | None:
     """Returns the ValueRange object bound to ``typ``, if ``typ`` is a newtype of `int` registered with `register_ranged_int()`. If it's not registered with `register_ranged_int()`, None is returned."""
     if is_optional(typ):
         try:
-            typ = next((arg for arg in typ.__args__ if not isinstance(arg, type(None))))
+            typ = next(arg for arg in typ.__args__ if not (arg is None))
         except StopIteration:
             return None
 
-    
-    if not typ == int and not getattr(typ, "__supertype__", None) == int:
+    if typ != int and getattr(typ, "__supertype__", None) != int:
         return None
 
     return GLOBAL_INTEGER_TYPES_AND_RANGES.get(typ)
 
 
 def is_optional(typ: Any) -> bool:
-    if hasattr(typ, '__origin__') and typ.__origin__ == Union and \
-        hasattr(typ, '__args__') and type(None) in typ.__args__ and len(typ.__args__) == 2:
-        return True
-    return False
+    return bool(
+        hasattr(typ, "__origin__")
+        and typ.__origin__ == Union
+        and hasattr(typ, "__args__")
+        and type(None) in typ.__args__
+        and len(typ.__args__) == 2
+    )
