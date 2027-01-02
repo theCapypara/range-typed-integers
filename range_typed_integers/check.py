@@ -139,13 +139,6 @@ def get_range(typ: type[Any]) -> Optional[ValueRange]:
     
     if not typ == int and not getattr(typ, "__supertype__", None) == int:
         return None
-        
-        # This was here in the original function:
-        # since this function normally just returns None for non-int types, the original function would error if the type given was an *annotated* non-int type...?
-        # 
-        # I'm uncertain what exactly this accomplishes, and its seemingly irrelevant now that we aren't using Annotated, so I just made it consistent and return None.
-        
-        #raise ValueError(f"The type {typ} must be a subclass of {int}.") 
 
     return GLOBAL_INTEGER_TYPES_AND_RANGES.get(typ)
 
