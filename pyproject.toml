@@ -12,6 +12,7 @@ license = "MIT"
 authors = [
     { name = "Marco 'Capypara' Köpcke", email = "hello@capypara.de" },
 ]
+urls.repository = "https://github.com/theCapypara/range-typed-integers"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3.11",
@@ -26,9 +27,6 @@ classifiers = [
 test = ["pytest"]
 typing = ["mypy", "pyright", "basedpyright"]
 dev = [{ include-group = "test" }, { include-group = "typing" }, "tox", "ruff"]
-
-[project.urls]
-repository = "https://github.com/theCapypara/range-typed-integers"
 
 [tool.setuptools.package-data]
 range_typed_integers = ["py.typed"]
