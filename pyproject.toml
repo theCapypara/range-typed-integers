@@ -53,6 +53,9 @@ commands = [
     ["basedpyright", "range_typed_integers"]
 ]
 
+[tool.basedpyright]
+typeCheckingMode = "standard"
+
 [tool.tox.gh.python]
 "3.11" = ["3.11"]
 "3.12" = ["3.12"]

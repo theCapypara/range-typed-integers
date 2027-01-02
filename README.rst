@@ -17,14 +17,16 @@ The package provides some types (as `NewType`_) that represent their respective 
     a: u8 = u8(-12)  # "valid" but illegal cast. The type checker and runtime will not error.
     a: u8 = u8_checked(900)  # invalid - Will raise an error at runtime.
 
-The types are defined as ``NewTypes`` of integers, which must be registered by calling ``register_ranged_int()`` with the newtype and its corrosponding range.
+The types are defined as ``NewTypes`` of integers, which must be registered by calling ``register_ranged_int()``
+with the newtype and its corresponding range.
 Using this, you can define your own custom ranged integer types. As an example, this is literally how
 ``range_typed_integers.i8`` is defined::
 
-    from typing import Annotated, NewType
-    from range_typed_integers import ValueRange
+    from typing import NewType
+    from range_typed_integers import ValueRange, register_ranged_int
 
-    i8 = register_ranged_int(NewType('i8', int), ValueRange(-128, 127))
+    i8 = NewType('i8', int)
+    register_ranged_int(i8, ValueRange(-128, 127))
 
 To cast values to typed integers, you can:
 

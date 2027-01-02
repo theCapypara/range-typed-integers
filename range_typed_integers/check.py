@@ -1,9 +1,21 @@
 from __future__ import annotations
 
 import warnings
-from typing import Union, get_type_hints
+from collections.abc import Callable
+from typing import Any, Protocol, TypeGuard, Union, get_type_hints  # pyright: ignore[reportDeprecated]
 
-from range_typed_integers.types import *
+from range_typed_integers.types import (
+    RANGES,
+    ValueRange,
+    i8,
+    i16,
+    i32,
+    i64,
+    u8,
+    u16,
+    u32,
+    u64,
+)
 
 
 def u8_checked(value: int) -> u8:
@@ -94,11 +106,8 @@ class IntegerBoundError(OverflowError):
     """Raised when an integer did not fit into its declared type."""
 
 
-V = TypeVar("V", bound=type[Any])
-
-
 def check_int(
-    typ: V | tuple[object, str],
+    typ: object,
     value: Any,
     *,
     suppress_warning_for_unresolved_hints: bool = False,
@@ -119,11 +128,11 @@ def check_int(
     """
     if isinstance(typ, tuple):
         try:
-            typ = get_type_hints(typ[0], include_extras=True)[typ[1]]  # type: ignore
+            typ = get_type_hints(typ[0], include_extras=True)[typ[1]]
         except (IndexError, KeyError):
             if not suppress_warning_for_unresolved_hints:
                 warnings.warn(
-                    f"The type {typ[0]} does not have a type hint for {typ[1]}. "  # type: ignore
+                    f"The type {typ[0]} does not have a type hint for {typ[1]}. "
                     f"Make sure the hint is present on the class (!).",
                     CheckIntWarning,
                 )
@@ -147,25 +156,35 @@ def check_int(
     return True
 
 
-def get_range(typ: type[Any]) -> ValueRange | None:
-    """Returns the ValueRange object bound to ``typ``, if ``typ`` is a newtype of `int` registered with `register_ranged_int()`. If it's not registered with `register_ranged_int()`, None is returned."""
-    if is_optional(typ):
-        try:
-            typ = next(arg for arg in typ.__args__ if not (arg is None))
-        except StopIteration:
-            return None
+def get_range(typ: object) -> ValueRange[int] | None:
+    """
+    Returns the ValueRange object bound to ``typ``, if ``typ`` is a newtype of `int`
+    registered with `register_ranged_int()`.
 
-    if typ != int and getattr(typ, "__supertype__", None) != int:
+    If it's not registered with `register_ranged_int()`, None is returned.
+    """
+    if is_optional(typ):
+        typ = next(arg for arg in typ.__args__ if arg is not type(None))
+
+    if not is_valid_newtype(typ):
         return None
 
-    return GLOBAL_INTEGER_TYPES_AND_RANGES.get(typ)
+    return RANGES.get(typ)
 
 
-def is_optional(typ: Any) -> bool:
+class ObjectWithArgs(Protocol):
+    __args__: tuple[type | None, ...]
+
+
+def is_optional(typ: Any) -> TypeGuard[ObjectWithArgs]:
     return bool(
         hasattr(typ, "__origin__")
-        and typ.__origin__ == Union
+        and typ.__origin__ == Union  # pyright: ignore[reportDeprecated]
         and hasattr(typ, "__args__")
         and type(None) in typ.__args__
         and len(typ.__args__) == 2
     )
+
+
+def is_valid_newtype(typ: Any) -> TypeGuard[Callable[[int], int]]:
+    return getattr(typ, "__supertype__", None) == int

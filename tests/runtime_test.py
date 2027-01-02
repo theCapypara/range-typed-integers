@@ -3,6 +3,8 @@
 from itertools import chain
 from typing import NewType, Optional
 
+import pytest
+
 from range_typed_integers import (
     IntegerBoundError,
     ValueRange,
@@ -21,12 +23,16 @@ def test_get_range():
     assert get_range(NewType("?", str)) is None
     assert ValueRange(min=0, max=255) == get_range(u8)
     assert ValueRange(min=0, max=255) == get_range(Optional[u8])
-    assert ValueRange(min=0, max=255) == get_range(
-        register_ranged_int(NewType("u8", int), ValueRange(0, 255))
-    )
-    assert ValueRange(min=0, max=456) == get_range(
-        Optional[register_ranged_int(NewType("u8", int), ValueRange(0, 456))]
-    )
+    custom_int = NewType("custom_int", int)
+    register_ranged_int(custom_int, ValueRange(0, 456))
+    assert ValueRange(min=0, max=456) == get_range(custom_int)
+    assert ValueRange(min=0, max=456) == get_range(custom_int | None)
+
+
+d_u8 = NewType("d_u8", int)
+register_ranged_int(d_u8, ValueRange(0, 255))
+f_u8 = NewType("f_u8", int)
+register_ranged_int(f_u8, ValueRange(0, 255))
 
 
 def test_check_int():
@@ -34,17 +40,19 @@ def test_check_int():
         a: int
         b: u8
         c: u8 | None
-        d: register_ranged_int(NewType("u8", int), ValueRange(0, 255))
-        f: register_ranged_int(NewType("u8", int), ValueRange(0, 255)) | None
+        d: d_u8
+        f: f_u8 | None
+
+    custom_u8 = NewType("custom_u8", int)
+    register_ranged_int(custom_u8, ValueRange(0, 255))
 
     for i in range(256):
         assert check_int(int, i)
         assert check_int(u8, i)
-        assert check_int(Optional[u8], i)
-        assert check_int(register_ranged_int(NewType("u8", int), ValueRange(0, 255)), i)
-        assert check_int(
-            Optional[register_ranged_int(NewType("u8", int), ValueRange(0, 255))], i
-        )
+        assert check_int(u8 | None, i)
+        assert check_int(None | u8, i)
+        assert check_int(custom_u8, i)
+        assert check_int(custom_u8 | None, i)
 
         assert check_int((AnnotatedClass, "a"), i)
         assert check_int((AnnotatedClass, "b"), i)
@@ -56,12 +64,8 @@ def test_check_int():
         assert check_int(int, i)
         assert not check_int(u8, i)
         assert not check_int(Optional[u8], i)
-        assert not check_int(
-            register_ranged_int(NewType("u8", int), ValueRange(0, 255)), i
-        )
-        assert not check_int(
-            Optional[register_ranged_int(NewType("u8", int), ValueRange(0, 255))], i
-        )
+        assert not check_int(custom_u8, i)
+        assert not check_int(custom_u8 | None, i)
 
         assert check_int((AnnotatedClass, "a"), i)
         assert not check_int((AnnotatedClass, "b"), i)
@@ -71,11 +75,8 @@ def test_check_int():
 
     assert check_int(str, 3)
     assert check_int(str, "3")
-    try:
+    with pytest.raises(ValueError):
         check_int(int, "3")
-        assert check_int, "check_int must fail with (int, '3')."
-    except ValueError:
-        pass
 
 
 def test_u8_checked():
