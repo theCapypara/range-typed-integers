@@ -106,7 +106,6 @@ venv.bak/
 .mypy_cache/
 ### JetBrains
 .idea/
-### skytemple
-dbg_output
-### armips
-skytemple_files/_resources/armips.exe
+
+## more
+pytest*.xml

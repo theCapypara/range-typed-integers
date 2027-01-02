@@ -3,8 +3,6 @@ Range-Typed Integers
 
 This package provides integer types that have a specific range of valid values.
 
-.. _mypy: https://mypy.readthedocs.io/
-
 Usage
 -----
 The package provides some types (as `NewType`_) that represent their respective `Rust integer type`_:
@@ -17,14 +15,16 @@ The package provides some types (as `NewType`_) that represent their respective 
     a: u8 = u8(-12)  # "valid" but illegal cast. The type checker and runtime will not error.
     a: u8 = u8_checked(900)  # invalid - Will raise an error at runtime.
 
-The types are defined as ``NewTypes`` of integers, which must be registered by calling ``register_ranged_int()`` with the newtype and its corrosponding range.
+The types are defined as ``NewTypes`` of integers, which must be registered by calling ``register_ranged_int()``
+with the newtype and its corresponding range.
 Using this, you can define your own custom ranged integer types. As an example, this is literally how
 ``range_typed_integers.i8`` is defined::
 
-    from typing import Annotated, NewType
-    from range_typed_integers import ValueRange
+    from typing import NewType
+    from range_typed_integers import ValueRange, register_ranged_int
 
-    i8 = register_ranged_int(NewType('i8', int), ValueRange(-128, 127))
+    i8 = NewType('i8', int)
+    register_ranged_int(i8, ValueRange(-128, 127))
 
 To cast values to typed integers, you can:
 
@@ -43,7 +43,7 @@ You can use the function ``check_int`` to check if an integer fits into any inte
 
     >>> from range_typed_integers import check_int, u8
     >>>
-    >>> class A
+    >>> class A:
     ...     field: u8
     ...
     >>> # You can use this directly with a type.
@@ -65,10 +65,3 @@ You can use the function ``check_int`` to check if an integer fits into any inte
 
 For ease-of-use the types shipped with this package, also have "checked constructors" (eg. ``u8_checked``),
 that will cast a value to their type and raise an ``IntegerBoundError`` if the value is out of range.
-
-MyPy and Python Support
------------------------
-This is only truly supported in Python 3.9+, due to the lack of the ``Annotated`` type in earlier versions.
-
-However 3.8 is also supported via ``typing_extensions``. Note however, that MyPy with Python 3.8 will not accept
-``Annotated`` as a type to use with ``NewType``.
