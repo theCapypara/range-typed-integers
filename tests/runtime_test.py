@@ -1,10 +1,5 @@
 from itertools import chain
-from typing import NewType, Optional
-
-try:
-    from typing import Annotated  # type: ignore
-except ImportError:
-    from typing_extensions import Annotated  # type: ignore
+from typing import NewType, Optional, Annotated
 
 from range_typed_integers import get_range, u8, ValueRange, check_int, u8_checked, IntegerBoundError, register_ranged_int
 

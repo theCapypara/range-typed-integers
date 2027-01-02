@@ -1,12 +1,7 @@
 from __future__ import annotations
 
 import warnings
-from typing import Type, Tuple, Union, Optional, Any
-try:
-    # We prefer this version since it has include_extras for sure.
-    from typing_extensions import get_type_hints  # type: ignore
-except ImportError:
-    from typing import get_type_hints  # type: ignore
+from typing import Type, Tuple, Union, Optional, get_type_hints
 
 from range_typed_integers.types import *
 

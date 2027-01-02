@@ -1,10 +1,5 @@
 from dataclasses import dataclass
-from typing import NewType, Protocol, TypeVar, Generic, Any, Callable
-
-try:
-    from typing import Annotated  # type: ignore
-except ImportError:
-    from typing_extensions import Annotated  # type: ignore
+from typing import NewType, Protocol, TypeVar, Generic, Any, Callable, Annotated
 
 C = TypeVar('C')
 class Comparable(Protocol, Generic[C]):
